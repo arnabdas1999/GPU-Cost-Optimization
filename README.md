@@ -8,6 +8,12 @@ at their job.**
 
 ---
 
+## Read a result without renting a GPU
+
+Open the [saved synthetic report](reports/synthetic-paired-demo.md) alongside the [sweep configuration](configs/synthetic-sweep.yaml). Both sides use the same settings. They each record 16 successes, yet the measured windows differ by 11.2%.
+
+That spread is an example of measurement noise. A faster window alone would be misleading here. For an actual tuning comparison, check which setting changed, whether the same tasks still pass and how much each successful task costs. See the [cost calculation](src/rollout_cost/cost.py) and [comparison logic](src/rollout_cost/analysis.py).
+
 ## What this project is for
 
 Teams that run AI agents in bulk on self-hosted open models (vLLM on rented GPUs) pay by
