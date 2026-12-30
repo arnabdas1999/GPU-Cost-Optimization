@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: rollout
+          POSTGRES_PASSWORD: rollout
+          POSTGRES_DB: rollout
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U rollout"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RC_TEST_PG: postgresql://rollout:rollout@127.0.0.1:5432/rollout
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install uv
+
+      - name: Install dependencies
+        run: uv sync --locked --all-extras
+
+      - name: Test
+        run: uv run pytest
